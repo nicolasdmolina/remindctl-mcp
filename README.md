@@ -1,106 +1,53 @@
 # remindctl-mcp
 
-MCP server for [Apple Reminders](https://support.apple.com/guide/reminders/welcome/mac) via [remindctl](https://github.com/openclaw/remindctl).
-
-Lets any MCP-compatible AI assistant (Amazon Quick, Claude Desktop, etc.) read and write your Apple Reminders through the standard [Model Context Protocol](https://modelcontextprotocol.io/).
-
-## Requirements
-
-- macOS 14+ (Sonoma or later)
-- [remindctl](https://github.com/openclaw/remindctl) installed (`brew install steipete/tap/remindctl`)
-- Python 3.11+
-- [uv](https://docs.astral.sh/uv/) (recommended) or pip
-
-## Setup (Amazon Quick)
-
-### 1. Clone & install dependencies
-
-```bash
-git clone https://github.com/ebi-yade/remindctl-mcp.git
-cd ./remindctl-mcp
-uv venv
-uv pip install mcp
-```
-
-### 2. Register as MCP server
-
-Open **Settings → Capabilities → Connectors → + Add MCP server** and configure:
-
-| Field | Value |
-|-------|-------|
-| Name | `remindctl` |
-| Command | `/path/to/remindctl-mcp/.venv/bin/python` |
-| Args | `/path/to/remindctl-mcp/server.py` |
-
-Replace `/path/to/` with the actual location (e.g. `/Users/you/remindctl-mcp/`).
-
-### 3. Grant Reminders permission
-
-macOS controls Reminders access via TCC. Permission is granted to the **host app** that spawns the MCP server process (e.g. Amazon Quick), not to `python` or `remindctl` directly.
-
-1. Ask the assistant to call `reminders_authorize`
-2. A macOS dialog will appear — click **OK**
-3. Verify with `reminders_status` → should show `"authorized": true`
-
-## TCC Troubleshooting
-
-If any tool returns "Reminders access denied", the fix is always the same:
-
-```bash
-# 1. Reset permission to trigger a fresh prompt
-tccutil reset Reminders <bundle_id>
-
-# For Amazon Quick:
-tccutil reset Reminders com.amazon.QuickWork.mac
-```
-
-Then ask the assistant to call `reminders_authorize` again and click **OK** on the dialog.
-
-> **Why this happens:** macOS may revoke TCC grants after OS updates, or the user may have accidentally denied the prompt. `tccutil reset` clears the decision so the dialog can appear again.
+A stdio MCP server for Apple Reminders through `remindctl`. Reminder data remains in Apple Reminders and synchronizes through iCloud. This fork keeps the upstream MIT license and attribution.
 
 ## Tools
 
-| Tool | Description |
-|------|-------------|
-| `reminders_authorize` | Trigger TCC permission dialog (for initial setup / recovery) |
-| `reminders_status` | Check authorization status |
-| `reminders_show` | Show reminders by filter (today, week, overdue, etc.) |
-| `reminders_search` | Search reminders by keyword |
-| `reminders_lists` | List all reminder lists or show reminders in specific list(s) |
-| `reminders_add` | Create a new reminder |
-| `reminders_edit` | Edit an existing reminder |
-| `reminders_complete` | Mark reminders as complete |
-| `reminders_delete` | Delete reminders |
+Exactly seven tools are exposed:
 
-## How it works
+- `reminders_show`
+- `reminders_search`
+- `reminders_lists`, read-only list metadata or contents
+- `reminders_add`
+- `reminders_edit`, including moving a reminder by changing `reminder_list`
+- `reminders_complete`
+- `reminders_delete`
 
-```
-MCP Host (Amazon Quick, Claude, etc.)
-  ↕ stdio (JSON-RPC)
-remindctl-mcp (this server)
-  ↕ subprocess
-remindctl CLI
-  ↕ EventKit API
-Apple Reminders (syncs via iCloud)
+There is no raw command tool, remote permission-grant tool, list creation/deletion tool, shell executor or export tool. Names, identifiers and option values cannot inject CLI switches. Errors produce MCP tool errors rather than successful text responses. Each operation checks Reminders access in the current process context first and fails closed if unavailable. It never requests access automatically.
+
+## Run
+
+Requires macOS, `/opt/homebrew/bin/remindctl`, and uv.
+
+```sh
+uv sync --frozen
+.venv/bin/python server.py
 ```
 
-The server is a thin wrapper: it translates MCP tool calls into `remindctl` CLI invocations and returns JSON output. No data is stored or cached — all state lives in Apple Reminders.
+The SDK version is recorded in `uv.lock`. The server uses stdin/stdout for MCP. Use absolute paths in service configuration.
 
-## Other MCP hosts
+## Verify
 
-This server uses stdio transport and works with any MCP client. For Claude Desktop, add to `claude_desktop_config.json`:
-
-```json
-{
-  "mcpServers": {
-    "remindctl": {
-      "command": "/path/to/remindctl-mcp/.venv/bin/python",
-      "args": ["/path/to/remindctl-mcp/server.py"]
-    }
-  }
-}
+```sh
+.venv/bin/python -m unittest -v test_server
+.venv/bin/python verify_stdio.py
 ```
 
-## License
+Unit tests use synthetic subprocess responses and do not access Reminders. The real stdio probe initializes MCP, verifies the tool allowlist and attempts a read scoped to `Agent Test`. It never writes and suppresses reminder contents. Exit 2 means the real read is blocked; a successful tool discovery is not a successful Reminders integration or CRUD acceptance test.
 
-MIT
+## macOS access
+
+Run `remindctl status --json` in the actual owning service context. Permission from Terminal does not prove a separate LaunchAgent can access Reminders. A human must approve the correct app/client through macOS; do not edit TCC databases or reset another app's grants. Preserve the authorized executable identity and repeat access checks after updates and service restarts.
+
+`remindctl doctor --for-agent` in CLI 0.3.2 also inspects the private rich store and can hang; use a timeout. Its output is not equivalent to EventKit full-access status. Do not publish diagnostics containing unrelated reminders.
+
+## Remote hosting
+
+The stdio server itself has no remote authentication. Never expose it anonymously. An independently reviewed OAuth gateway can provide HTTPS MCP at `/mcp`; its discovery, registration, consent and callback paths need the same origin. Restrict GitHub sign-in to the owner, keep credentials and persistent token/signing state outside this repository, and verify real external access before claiming a connector works.
+
+Deployment is not implied by this source. Review the selected proxy release's security reports and client compatibility before public exposure. A hidden or unauthenticated upstream endpoint must not bypass the gateway.
+
+## Test safety
+
+Live tests must touch only lists explicitly authorized by the user. Do not move a reminder into another existing list to satisfy a test. Between-list testing requires a separately authorized second test list. iCloud sync and iPhone notifications require independent device confirmation.

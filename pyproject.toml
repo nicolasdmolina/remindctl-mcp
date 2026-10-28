@@ -6,8 +6,8 @@ readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"
 dependencies = [
-    "mcp>=1.0.0",
+    "mcp>=1.26.0,<2",
 ]
 
 [project.urls]
-Homepage = "https://github.com/ebi-yade/remindctl-mcp"
+Homepage = "https://github.com/nicolasdmolina/remindctl-mcp"
