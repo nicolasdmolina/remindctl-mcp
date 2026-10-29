@@ -1,0 +1,10 @@
+{
+  "name": "nicky-reminders-mcp-client",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pinned stdio client for the authenticated Mac Mini Reminders service",
+  "dependencies": {
+    "mcp-remote": "0.15.2",
+    "jsonc-parser": "3.3.1"
+  }
+}

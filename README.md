@@ -2,6 +2,8 @@
 
 A stdio MCP server for Apple Reminders through `remindctl`. Reminder data remains in Apple Reminders and synchronizes through iCloud. This fork keeps the upstream MIT license and attribution.
 
+For everyday use from either Mac or any local harness, use [the shared authenticated client](clients/README.md) and [agent skill](SKILL.md). The Mini owns the deployed service; both workspaces hold source and client definitions. Credentials and live service state stay outside the workspace. [Fleet verification](clients/fleet-status.md) distinguishes configured clients from live tests.
+
 ## Tools
 
 Exactly seven tools are exposed:
