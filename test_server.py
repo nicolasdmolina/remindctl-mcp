@@ -29,6 +29,39 @@ class WrapperTests(unittest.TestCase):
         self.assertEqual(names, {"reminders_" + name for name in
                                 ("show", "search", "lists", "add", "edit", "complete", "delete")})
 
+    def test_ownership_instructions_and_discovery(self):
+        import asyncio
+        instructions = server.mcp._mcp_server.create_initialization_options().instructions
+        self.assertEqual(instructions, server.OWNERSHIP_GUIDANCE)
+        for phrase in ("[Agent]", "[Agent · Ready]", "[Nicky]", "not native tags",
+                       "unavailable for autonomous pickup", "mandatory for agent self-reminders",
+                       "Readiness never grants extra permission", "explicit delegation only",
+                       "single designated", "no atomic claim", "notes/rereads are not locks",
+                       "Remove Ready", "precise decision question", "verified completion",
+                       "preserve existing dates, alarms, notes and URLs", "no alarms",
+                       "Do not bulk retag", "School/College/IDG/Personal"):
+            self.assertIn(phrase, instructions)
+        tools = {t.name: t for t in asyncio.run(server.mcp.list_tools())}
+        for tool in tools.values():
+            self.assertIn("Nicky-owned", tool.description)
+        for name in ("show", "search", "add", "edit"):
+            self.assertIn("[Agent · Ready]", tools["reminders_" + name].description)
+            self.assertIn("delegation only", tools["reminders_" + name].description)
+        self.assertIn("verified completion", tools["reminders_complete"].description)
+        self.assertIn("require authorization", tools["reminders_delete"].description)
+
+    def test_titles_are_not_automatically_prefixed_or_scheduled(self):
+        for title in ("Human task", "[Agent] Task", "[Agent · Ready] Task", "[Nicky] Decide"):
+            with self.subTest(title=title):
+                command = self.run_tool(server.reminders_add, title, "Agent Test")
+                self.assertEqual(command[2], title)
+                self.assertNotIn("--due", command)
+                self.assertNotIn("--alarm", command)
+
+    def test_ownership_edit_preserves_unspecified_metadata(self):
+        command = self.run_tool(server.reminders_edit, "A1B2", title="[Agent] Task")
+        self.assertEqual(command[1:-1], ["edit", "A1B2", "--title", "[Agent] Task", "--json"])
+
     def test_read_commands(self):
         self.assertEqual(self.run_tool(server.reminders_show, "all", "Agent Test")[1:-1],
                          ["show", "all", "--json", "--list", "Agent Test"])

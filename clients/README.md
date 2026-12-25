@@ -34,17 +34,46 @@ python3 clients/login.py                # human OAuth consent if needed
 
 The installer uses the installed Hermes Python only to parse its YAML config. It preserves JSONC comments, unrelated settings, approval policies, and other MCP registrations. Conflicting entries or concurrent edits stop the affected write. Original config bytes are backed up privately before each change. It installs no agent applications and restarts no harnesses.
 
+The `reminders` wrapper runs its project Python with `-E` so inherited `PYTHONPATH` or `PYTHONHOME` cannot replace the locked SDK with an agent runtime's packages. When installed and imported SDK versions disagree, check `mcp.__file__` before reinstalling dependencies. Run project CLI tests with `.venv/bin/python -E`; the real-SDK result tests catch incompatible response attributes that test doubles can hide.
+
 Each machine has independent mode-700 state under `~/.local/state/reminders-mcp-client/`; OAuth files are mode 600. State, backups, and tokens never synchronize. The launcher uses a clean environment, fixed HTTPS endpoint, and silent transport; raw OAuth/transport diagnostics are discarded. `login.py` holds a temporary authorization URL in memory and provides a loopback-only handoff when the default browser is inaccessible. It prints only the local handoff address and a sanitized result. Close or let the bounded helper finish after signing in.
 
 GitHub access remains restricted to `nicolasdmolina`. The Mini's service credentials, data, LaunchAgent and deployment receipt remain at their established private locations. Workspace source does not contain them. The service requires the Mini's graphical login and network access; MacBook sleep does not stop it.
 
 ## Verification and recovery
 
+Start with `~/.local/bin/reminders doctor` when a connection fails. This is an
+**offline** installation check: it reads no OAuth cache, contacts no service,
+changes no permissions, and never reads or writes reminders. `LOCAL_CHECKS_PASS`
+is not a live connection test. It reports missing dependencies and state-directory
+problems without changing them.
+
+The command adapter reports the failed phase (`client_startup`, `initialize`,
+`tool_discovery`, or `tool_request`) without printing raw transport errors or OAuth
+URLs. A generic handshake failure does not establish that a sign-in expired.
+An explicit `network_policy_denied` means that the invoking execution context
+blocked the endpoint; use that product's supported approval or policy-management
+path for HTTPS to `nicolass-mac-mini.tail6333e8.ts.net:443`. If the host rejects the
+command before launch, its tool error is authoritative and the CLI cannot diagnose
+it. Do not work around the denial with direct Reminders access, loopback, another
+route, or copied credentials. This permission is separate from the Mac's own
+network access and each harness's OAuth session. There is no global fleet setting
+in this repository that can grant it to a cloud executor.
+
+Malformed arguments are rejected before any connection. If a write request loses
+its response, the CLI reports `operation_outcome: unknown`: after authorized access
+is restored, read back the target list or exact ID before deciding whether to retry.
+It never automatically retries a write. A received response remains authoritative
+if only transport shutdown fails; the CLI emits one JSON result and a sanitized
+cleanup warning, rather than suggesting the write never happened.
+
+
 - `~/.local/bin/reminders verify`: real authenticated handshake, exact tool allowlist, and a read of Agent Test; no writes or reminder contents in output.
 - `python3.11 clients/verify-native.py`: native connection or registration checks, labeled separately. Raw client output is suppressed.
 - `python3.11 clients/verify-codex.py`: native Codex app-server connection, seven-tool discovery, and enabled shared-skill discovery without creating a chat or running a model.
 - `.venv/bin/python clients/verify-crud.py`: explicit live test, requiring authorization. Creates one unique reminder in the existing Agent Test list, checks all seven operations, deletes only its full ID, and verifies absence. Never retry an uncertain creation blindly. An interrupted test records its owned ID privately for scoped recovery.
-- `~/.hermes/hermes-agent/.venv/bin/python -m unittest discover -s clients -p 'test_*.py'`: guards for config preservation, comments, conflicts, symlinks and idempotence.
+- `.venv/bin/python -m unittest discover -s clients -p 'test_cli.py'`: offline diagnostics, failed stages, no-network validation, secret suppression, and uncertain-write/cleanup regression coverage.
+- `~/.hermes/hermes-agent/.venv/bin/python -m unittest discover -s clients -p 'test_configure.py'`: guards for config preservation, comments, conflicts, symlinks and idempotence.
 
 See [fleet verification](fleet-status.md) for actual tested boundaries. Native registration, tool discovery, a live read, CRUD, and device notification are different tests. UI reloads and cloud configurations are never inferred from files on disk.
 

@@ -129,7 +129,7 @@ def main():
     plans = [prepare(*item) for item in candidates()]
     wrappers = {
         LAUNCHER: f"#!/bin/sh\nexec /usr/bin/python3 {shlex.quote(str(ROOT / 'launch.py'))}\n",
-        HOME / ".local/bin/reminders": f"#!/bin/sh\nexec {shlex.quote(str(ROOT.parent / '.venv/bin/python'))} {shlex.quote(str(ROOT / 'cli.py'))} \"$@\"\n",
+        HOME / ".local/bin/reminders": f"#!/bin/sh\nexec {shlex.quote(str(ROOT.parent / '.venv/bin/python'))} -E {shlex.quote(str(ROOT / 'cli.py'))} \"$@\"\n",
     }
     for path, content in wrappers.items():
         before = path.read_bytes() if path.exists() else None
