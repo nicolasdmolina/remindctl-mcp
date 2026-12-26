@@ -54,7 +54,9 @@ def _nonblocking_tool(fn):
                 return await run_sync(partial(_serialized_mutation, fn, *args, **kwargs))
         return await run_sync(partial(fn, *args, **kwargs))
 
-    annotations = ToolAnnotations(readOnlyHint=True) if fn.__name__ == "reminders_show" else None
+    annotations = None
+    if fn.__name__ == "reminders_show":
+        annotations = ToolAnnotations(readOnlyHint=True, destructiveHint=False)
     mcp.tool(annotations=annotations)(invoke)
     return fn
 
@@ -90,7 +92,7 @@ def _ids(value: str) -> list[str]:
 
 @_nonblocking_tool
 def reminders_show(filter: str = "today", reminder_list: str = "") -> str:
-    """Show reminders by filter: today, tomorrow, week, overdue, upcoming, open, completed, all, or YYYY-MM-DD.
+    """Read-only lookup of reminders by filter: today, tomorrow, week, overdue, upcoming, open, completed, all, or YYYY-MM-DD.
 
     Unmarked titles are Nicky-owned, not available for autonomous pickup. [Agent]
     means agent-owned; [Agent · Ready] means scoped available work, not permission.

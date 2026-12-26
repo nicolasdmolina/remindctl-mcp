@@ -32,8 +32,11 @@ class WrapperTests(unittest.TestCase):
     def test_only_reminders_show_is_marked_read_only(self):
         import asyncio
         tools = asyncio.run(server.mcp.list_tools())
-        read_only = {t.name for t in tools if t.annotations and t.annotations.readOnlyHint}
-        self.assertEqual(read_only, {"reminders_show"})
+        annotations = {t.name: t.annotations.model_dump(exclude_none=True)
+                       for t in tools if t.annotations}
+        self.assertEqual(annotations, {
+            "reminders_show": {"readOnlyHint": True, "destructiveHint": False},
+        })
 
     def test_ownership_instructions_and_discovery(self):
         import asyncio
