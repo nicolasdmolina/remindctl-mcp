@@ -9,6 +9,7 @@ from functools import partial, wraps
 import anyio
 from anyio.to_thread import run_sync
 from mcp.server.fastmcp import FastMCP
+from mcp.types import ToolAnnotations
 
 REMINDCTL = "/opt/homebrew/bin/remindctl"
 
@@ -53,7 +54,8 @@ def _nonblocking_tool(fn):
                 return await run_sync(partial(_serialized_mutation, fn, *args, **kwargs))
         return await run_sync(partial(fn, *args, **kwargs))
 
-    mcp.tool()(invoke)
+    annotations = ToolAnnotations(readOnlyHint=True) if fn.__name__ == "reminders_show" else None
+    mcp.tool(annotations=annotations)(invoke)
     return fn
 
 
