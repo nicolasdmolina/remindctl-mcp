@@ -6,7 +6,7 @@ For everyday use from either Mac or any local harness, use [the shared authentic
 
 ## Tools
 
-Exactly seven tools are exposed:
+Exactly eight tools are exposed:
 
 - `reminders_show`
 - `reminders_search`
@@ -15,6 +15,9 @@ Exactly seven tools are exposed:
 - `reminders_edit`, including moving a reminder by changing `reminder_list`
 - `reminders_complete`
 - `reminders_delete`
+- `mail_unread`, read-only: sender, subject, time and account of unread inbox mail from the last days
+
+`mail_unread` reads the local Comail app on the Mini through `../comail/comail_cli.py`. It returns no message text and cannot open, send, move or mark mail. Anyone who can sign in to the hosted service can read those senders and subjects. Accounts that need a new sign-in in Comail are left out and named in `signed_out`.
 
 There is no raw command tool, remote permission-grant tool, list creation/deletion tool, shell executor or export tool. Names, identifiers and option values cannot inject CLI switches. Errors produce MCP tool errors rather than successful text responses. Each operation checks Reminders access in the current process context first and fails closed if unavailable. It never requests access automatically.
 
@@ -32,7 +35,7 @@ The SDK version is recorded in `uv.lock`. The server uses stdin/stdout for MCP. 
 ## Verify
 
 ```sh
-.venv/bin/python -m unittest -v test_server
+.venv/bin/python -m unittest -v test_server test_responsiveness test_unread_mail
 .venv/bin/python verify_stdio.py
 ```
 

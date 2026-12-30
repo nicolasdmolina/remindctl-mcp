@@ -181,7 +181,7 @@ server.mcp.run()
 
     async def test_registered_schema_and_description_unchanged(self):
         tools = await server.mcp.list_tools()
-        self.assertEqual(len(tools), 7)
+        self.assertEqual(len(tools), 8)
         tool = next(t for t in tools if t.name == 'reminders_lists')
         self.assertEqual(set(tool.inputSchema['properties']), {'names'})
         self.assertIn('Read-only', tool.description)

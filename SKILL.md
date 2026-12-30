@@ -7,7 +7,7 @@ Apple Reminders is Nicky's to-do list, synced by iCloud. This file owns the remi
 
 ## Access
 
-Use the `apple-reminders` MCP server and its seven dedicated `reminders_show`, `reminders_search`, `reminders_lists`, `reminders_add`, `reminders_edit`, `reminders_complete` and `reminders_delete` tools. A harness may prefix the tool names with its server namespace.
+Use the `apple-reminders` MCP server and its seven dedicated `reminders_show`, `reminders_search`, `reminders_lists`, `reminders_add`, `reminders_edit`, `reminders_complete` and `reminders_delete` tools. The server also has `mail_unread`, a read-only list of unread mail (sender, subject, time, account) for the iPhone Inbox widget; use Comail for any other email work. A harness may prefix the tool names with its server namespace.
 
 If the current harness does not expose MCP tools, use `~/.local/bin/reminders tools` for the current schemas, then `~/.local/bin/reminders call <tool> --arguments '<JSON object>'`. This command uses the same authenticated remote service and works from either Mac. Example read: `~/.local/bin/reminders call reminders_lists --arguments '{}'`. Start a fresh session after a new registration. See [client setup and verification](clients/README.md) for authentication, installation, or compatibility failures.
 

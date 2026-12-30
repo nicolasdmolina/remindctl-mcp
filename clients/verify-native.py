@@ -32,7 +32,7 @@ def main():
         ("Claude Code", ["claude", "mcp", "get", NAME], "native connection", lambda s: "Connected" in s),
         ("Codex", ["codex", "mcp", "get", NAME], "native registration", lambda s: "enabled: true" in s and str(HOME / ".local/bin/reminders-mcp") in s),
         ("Grok", ["grok", "mcp", "doctor", NAME, "--json"], "native connection", lambda s: json.loads(s).get("healthy_count") == 1),
-        ("Hermes default", ["hermes", "mcp", "test", NAME], "native connection and seven tools", lambda s: "Tools discovered: 7" in s),
+        ("Hermes default", ["hermes", "mcp", "test", NAME], "native connection and eight tools", lambda s: "Tools discovered: 8" in s),
         ("Pi", ["pi", "mcp", "list", "--json"], "native connection", lambda s: NAME in s and "reminders_lists" in s),
         ("Antigravity CLI", ["agy", "mcp", "list"], "native registration", lambda s: NAME in s),
     ]

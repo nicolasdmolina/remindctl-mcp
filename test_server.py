@@ -22,20 +22,21 @@ class WrapperTests(unittest.TestCase):
             self.assertNotIn("shell", call.call_args_list[1].kwargs)
             return command
 
-    def test_exact_seven_tools(self):
+    def test_exact_eight_tools(self):
         import asyncio
         tools = asyncio.run(server.mcp.list_tools())
         names = {tool.name for tool in tools}
         self.assertEqual(names, {"reminders_" + name for name in
-                                ("show", "search", "lists", "add", "edit", "complete", "delete")})
+                                ("show", "search", "lists", "add", "edit", "complete", "delete")} | {"mail_unread"})
 
-    def test_only_reminders_show_is_marked_read_only(self):
+    def test_only_show_and_mail_are_marked_read_only(self):
         import asyncio
         tools = asyncio.run(server.mcp.list_tools())
         annotations = {t.name: t.annotations.model_dump(exclude_none=True)
                        for t in tools if t.annotations}
         self.assertEqual(annotations, {
             "reminders_show": {"readOnlyHint": True, "destructiveHint": False},
+            "mail_unread": {"readOnlyHint": True, "destructiveHint": False},
         })
 
     def test_ownership_instructions_and_discovery(self):
@@ -51,8 +52,9 @@ class WrapperTests(unittest.TestCase):
                        "Do not bulk retag", "School/College/IDG/Personal"):
             self.assertIn(phrase, instructions)
         tools = {t.name: t for t in asyncio.run(server.mcp.list_tools())}
-        for tool in tools.values():
-            self.assertIn("Nicky-owned", tool.description)
+        for name, tool in tools.items():
+            if name != "mail_unread":
+                self.assertIn("Nicky-owned", tool.description)
         for name in ("show", "search", "add", "edit"):
             self.assertIn("[Agent · Ready]", tools["reminders_" + name].description)
             self.assertIn("delegation only", tools["reminders_" + name].description)

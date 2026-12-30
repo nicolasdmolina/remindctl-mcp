@@ -49,7 +49,7 @@ def main():
         selected = next(item for item in result["data"] if item["name"] == "apple-reminders")
         raw_tools = selected["tools"]
         names = sorted(raw_tools if isinstance(raw_tools, dict) else [t["name"] for t in raw_tools])
-        expected = {"reminders_" + n for n in ("show", "search", "lists", "add", "edit", "complete", "delete")}
+        expected = {"reminders_" + n for n in ("show", "search", "lists", "add", "edit", "complete", "delete")} | {"mail_unread"}
         assert set(names) == expected
         skills = request(3, "skills/list", {"cwds": [str(home / "workspace")], "forceReload": True})
         matching = [skill for entry in skills["data"] for skill in entry["skills"] if skill["name"] == "remindctl-mcp" and skill.get("enabled", True)]

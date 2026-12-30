@@ -10,7 +10,7 @@ from mcp.client.stdio import stdio_client
 from diagnostics import failure_report, offline_checks
 
 TOOLS = {"reminders_" + name for name in
-         ("show", "search", "lists", "add", "edit", "complete", "delete")}
+         ("show", "search", "lists", "add", "edit", "complete", "delete")} | {"mail_unread"}
 
 
 async def run(args, progress):
@@ -50,7 +50,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="action", required=True)
     sub.add_parser("doctor", help="Offline installation checks; no network, OAuth, or Reminders access")
-    sub.add_parser("verify", help="Discover the exact seven tools and read only Agent Test")
+    sub.add_parser("verify", help="Discover the exact eight tools and read only Agent Test")
     sub.add_parser("tools", help="Show tool names and input schemas")
     call = sub.add_parser("call", help="Call one approved tool; existing user write authority still applies")
     call.add_argument("tool", choices=sorted(TOOLS))

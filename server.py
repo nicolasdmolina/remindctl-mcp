@@ -11,6 +11,8 @@ from anyio.to_thread import run_sync
 from mcp.server.fastmcp import FastMCP
 from mcp.types import ToolAnnotations
 
+import unread_mail
+
 REMINDCTL = "/opt/homebrew/bin/remindctl"
 
 OWNERSHIP_GUIDANCE = """Reminder ownership uses exact title prefixes, not native tags:
@@ -55,7 +57,7 @@ def _nonblocking_tool(fn):
         return await run_sync(partial(fn, *args, **kwargs))
 
     annotations = None
-    if fn.__name__ == "reminders_show":
+    if fn.__name__ in ("reminders_show", "mail_unread"):
         annotations = ToolAnnotations(readOnlyHint=True, destructiveHint=False)
     mcp.tool(annotations=annotations)(invoke)
     return fn
@@ -207,6 +209,16 @@ def reminders_delete(ids: str) -> str:
     permission. Never delete or bulk retag reminders merely to migrate ownership.
     """
     return _run(["delete"] + _ids(ids) + ["--force", "--json"])
+
+
+@_nonblocking_tool
+def mail_unread(limit: int = 10, days: int = 7) -> str:
+    """Read-only list of unread inbox mail across the owner's signed-in Comail accounts, newest first.
+
+    Returns only sender, subject, time and account, never message text. Cannot open,
+    send, move or mark mail. signed_out names accounts whose mail is missing.
+    """
+    return unread_mail.unread(limit, days)
 
 
 if __name__ == "__main__":

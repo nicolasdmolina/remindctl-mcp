@@ -16,7 +16,7 @@ async def main():
             tools = await client.list_tools()
             names = {tool.name for tool in tools.tools}
             expected = {"reminders_" + name for name in
-                        ("show", "search", "lists", "add", "edit", "complete", "delete")}
+                        ("show", "search", "lists", "add", "edit", "complete", "delete")} | {"mail_unread"}
             assert names == expected, names
             print(json.dumps({"stdio_initialize": "PASS", "tool_allowlist": sorted(names)}))
             result = await client.call_tool("reminders_lists", {"names": "Agent Test"})

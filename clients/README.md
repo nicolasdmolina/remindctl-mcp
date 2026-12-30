@@ -1,6 +1,6 @@
 # Reminders from every harness
 
-The Mac Mini runs the Reminders service. Both Macs have this workspace source and a common authenticated client. Local harnesses connect through the `apple-reminders` MCP registration, or use `~/.local/bin/reminders` when they only support command-line tools. Both paths expose the same seven restricted tools and use the Mini's established service permission.
+The Mac Mini runs the Reminders service. Both Macs have this workspace source and a common authenticated client. Local harnesses connect through the `apple-reminders` MCP registration, or use `~/.local/bin/reminders` when they only support command-line tools. Both paths expose the same eight restricted tools and use the Mini's established service permission.
 
 Endpoint: `https://nicolass-mac-mini.tail6333e8.ts.net/mcp`.
 
@@ -70,8 +70,8 @@ cleanup warning, rather than suggesting the write never happened.
 
 - `~/.local/bin/reminders verify`: real authenticated handshake, exact tool allowlist, and a read of Agent Test; no writes or reminder contents in output.
 - `python3.11 clients/verify-native.py`: native connection or registration checks, labeled separately. Raw client output is suppressed.
-- `python3.11 clients/verify-codex.py`: native Codex app-server connection, seven-tool discovery, and enabled shared-skill discovery without creating a chat or running a model.
-- `.venv/bin/python clients/verify-crud.py`: explicit live test, requiring authorization. Creates one unique reminder in the existing Agent Test list, checks all seven operations, deletes only its full ID, and verifies absence. Never retry an uncertain creation blindly. An interrupted test records its owned ID privately for scoped recovery.
+- `python3.11 clients/verify-codex.py`: native Codex app-server connection, eight-tool discovery, and enabled shared-skill discovery without creating a chat or running a model.
+- `.venv/bin/python clients/verify-crud.py`: explicit live test, requiring authorization. Creates one unique reminder in the existing Agent Test list, checks all seven Reminders operations, deletes only its full ID, and verifies absence. Never retry an uncertain creation blindly. An interrupted test records its owned ID privately for scoped recovery.
 - `.venv/bin/python -m unittest discover -s clients -p 'test_cli.py'`: offline diagnostics, failed stages, no-network validation, secret suppression, and uncertain-write/cleanup regression coverage.
 - `~/.hermes/hermes-agent/.venv/bin/python -m unittest discover -s clients -p 'test_configure.py'`: guards for config preservation, comments, conflicts, symlinks and idempotence.
 
